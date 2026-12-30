@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UEd NoteMarket – Sàn Học Liệu Điểm A | VNU-UED</title>
+  <!-- Tailwind CSS qua CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans hỗ trợ tiếng Việt sắc nét -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#0F3D6E',
+              mid: '#134176',
+              hover: '#0B2F56',
+              deep: '#0F1E33',
+              slate: '#1E293B',
+            },
+            emerald: {
+              brand: '#059669',
+              dark: '#047857',
+              bright: '#10B981',
+              deep: '#0A3D34',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+    /* Thanh trượt mô phỏng dòng tiền */
+    input[type="range"].sim-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #334155;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].sim-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #134176;
+      border: 2.5px solid #93C5FD;
+      box-shadow: 0 0 0 3px rgba(19, 65, 118, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].sim-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"].sim-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #134176;
+      border: 2.5px solid #93C5FD;
+      box-shadow: 0 0 0 3px rgba(19, 65, 118, 0.35);
+      cursor: pointer;
+    }
+    /* Watermark chéo trong modal xem trước */
+    .watermark-overlay {
+      pointer-events: none;
+      user-select: none;
+      background-image: repeating-linear-gradient(
+        -26deg,
+        transparent,
+        transparent 68px,
+        rgba(15, 61, 110, 0.035) 68px,
+        rgba(15, 61, 110, 0.035) 69px
+      );
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    /* Thanh cuộn mảnh cho drawer/modal */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(110%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideInRight 0.25s ease-out forwards;
+    }
+    @keyframes drawerIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    .drawer-enter {
+      animation: drawerIn 0.24s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-navy selection:text-white">
+
+  <!-- ==================== STICKY NAVBAR (CHẾ ĐỘ NGƯỜI DÙNG CUỐI) ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-3">
+      <!-- Thương hiệu bên trái -->
+      <a href="#" class="flex items-center gap-3 shrink-0 group">
+        <div class="w-10 h-10 rounded-xl bg-navy text-white flex items-center justify-center font-display font-extrabold text-xl shadow-sm group-hover:bg-navy-hover transition-colors">
+          U
+        </div>
+        <div class="leading-tight">
+          <div class="font-display font-extrabold text-[17px] sm:text-[18px] text-navy tracking-tight">UEd NoteMarket</div>
+          <div class="text-[11px] font-medium text-slate-500 hidden sm:block truncate max-w-[240px]">
+            Sàn Học Liệu Điểm A • ĐH Giáo Dục – ĐHQGHN
+          </div>
+        </div>
+      </a>
+
+      <!-- Liên kết cuộn mượt ở giữa -->
+      <nav class="hidden lg:flex items-center gap-7 text-[14px] font-medium text-slate-600">
+        <a href="#kho-hoc-lieu" class="hover:text-navy transition-colors">Kho học liệu</a>
+        <a href="#doanh-thu" class="hover:text-navy transition-colors">Cơ chế chia doanh thu</a>
+        <a href="#kiem-duyet" class="hover:text-navy transition-colors">Quy chuẩn kiểm duyệt</a>
+      </nav>
+
+      <!-- Hành động bên phải (Không có nút Chế độ Chỉnh sửa) -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Khu vực Đăng nhập / Menu người dùng -->
+        <div class="relative" id="authArea">
+          <button
+            id="openAuthBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[13.5px] font-semibold transition-all shadow-sm"
+          >
+            <!-- Icon user màu tím/chàm -->
+            <svg class="w-4 h-4 text-indigo-600 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"/>
+            </svg>
+            <span id="authBtnLabel" class="truncate max-w-[110px] sm:max-w-[150px]">Đăng nhập</span>
+          </button>
+
+          <!-- Dropdown khi đã đăng nhập -->
+          <div
+            id="userDropdown"
+            class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl border border-slate-200 shadow-xl py-2 z-50"
+          >
+            <div class="px-4 py-2.5 border-b border-slate-100">
+              <div id="dropdownUserName" class="text-sm font-bold text-slate-900 truncate">Sinh viên UED</div>
+              <div id="dropdownUserEmail" class="text-xs text-slate-500 truncate">mssv@vnu.edu.vn</div>
+            </div>
+            <button
+              type="button"
+              id="viewPurchasedBtn"
+              class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center justify-between gap-2"
+            >
+              <span>Tài liệu đã mua (link email)</span>
+              <span id="purchasedCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">0</span>
+            </button>
+            <button
+              type="button"
+              id="viewSubmissionsBtn"
+              class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center justify-between gap-2"
+            >
+              <span>Bài đã gửi (chờ duyệt)</span>
+              <span id="submissionsCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0</span>
+            </button>
+            <div class="border-t border-slate-100 mt-1 pt-1">
+              <button
+                type="button"
+                id="logoutBtn"
+                class="w-full text-left px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 font-medium"
+              >
+                Đăng xuất
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nút Giỏ hàng xanh navy + badge xanh ngọc -->
+        <button
+          id="openCartBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 sm:px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-hover text-white text-[13.5px] font-semibold transition-all shadow-sm"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span class="hidden sm:inline">Giỏ hàng</span>
+          <span
+            id="cartCountBadge"
+            class="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full bg-emerald-bright text-white text-[12px] font-bold"
+          >0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== PHẦN 1: HERO SECTION ==================== -->
+    <section class="relative bg-white border-b border-slate-100 pt-14 pb-16 sm:pt-18 sm:pb-20 overflow-hidden">
+      <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,_rgba(15,61,110,0.055),_transparent_65%)]"></div>
+
+      <div class="relative max-w-5xl mx-auto px-4 sm:px-6 text-center">
+        <!-- Pill badge -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-sm text-[12.5px] sm:text-[13px] font-semibold text-navy mb-7">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-bright shrink-0"></span>
+          <span>Phạm vi thí điểm: Trường Đại học Giáo dục – ĐHQGHN (VNU-UED)</span>
+        </div>
+
+        <!-- H1 chính -->
+        <h1 class="font-display text-[32px] sm:text-[46px] lg:text-[54px] font-extrabold text-[#0F172A] tracking-tight leading-[1.16] mb-5">
+          Kho Học Liệu &amp; Ghi Chú Chuẩn<br class="hidden sm:inline" />
+          Điểm A Từ Sinh Viên UEd
+        </h1>
+
+        <!-- Mô tả -->
+        <p class="max-w-2xl mx-auto text-[15.5px] sm:text-[17px] text-slate-600 leading-relaxed mb-9">
+          Nền tảng trao đổi Sơ đồ tư duy (Mindmap), Bộ thẻ Flashcard và Cẩm nang thực hành SPSS/Nghiên cứu khoa học do sinh viên đạt điểm A/A+ biên soạn, được kiểm duyệt chống đạo văn.
+        </p>
+
+        <!-- 2 nút CTA -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-14">
+          <a
+            href="#kho-hoc-lieu"
+            class="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 rounded-xl bg-navy hover:bg-navy-hover text-white font-semibold text-[15px] shadow-md shadow-navy/15 transition-all"
+          >
+            Khám phá kho học liệu UED
+          </a>
+          <button
+            type="button"
+            id="openSellModalBtn"
+            class="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-navy font-semibold text-[15px] shadow-sm transition-all"
+          >
+            + Đăng bán ghi chú điểm A
+          </button>
+        </div>
+
+        <!-- 3 thẻ thống kê -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-4xl mx-auto">
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
+            <div class="font-display text-[32px] sm:text-[36px] font-extrabold text-navy tracking-tight mb-1">120+</div>
+            <div class="text-[13.5px] font-medium text-slate-500">Học liệu chuẩn học phần UED</div>
+          </div>
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
+            <div class="font-display text-[32px] sm:text-[36px] font-extrabold text-emerald-brand tracking-tight mb-1">100%</div>
+            <div class="text-[13.5px] font-medium text-slate-500">Xác thực điểm A/A+ qua Portal</div>
+          </div>
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
+            <div class="font-display text-[32px] sm:text-[36px] font-extrabold text-navy tracking-tight mb-1">75% / 25%</div>
+            <div class="text-[13.5px] font-medium text-slate-500">Chia sẻ doanh thu Tác giả - Sàn</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PHẦN 2: KHO HỌC LIỆU & GHI CHÚ UED ==================== -->
+    <section id="kho-hoc-lieu" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <!-- Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+        <div>
+          <h2 class="font-display text-[28px] sm:text-[32px] font-extrabold text-[#0F172A] tracking-tight mb-1.5">
+            Kho Học Liệu &amp; Ghi Chú UED
+          </h2>
+          <p class="text-[14.5px] sm:text-[15px] text-slate-500">
+            Tìm kiếm theo mã học phần ĐHQGHN, tên môn học hoặc tác giả sinh viên đạt điểm A/A+.
+          </p>
+        </div>
+        <div class="inline-flex items-center self-start md:self-auto px-4 py-2 rounded-full bg-white border border-slate-200 text-[13.5px] text-slate-600 shadow-sm">
+          Hiển thị&nbsp;<strong id="materialCountText" class="text-navy font-bold">11</strong>&nbsp;học liệu đạt chuẩn kiểm duyệt
+        </div>
+      </div>
+
+      <!-- Khung tìm kiếm & lọc -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 mb-4">
+          <div class="md:col-span-8 relative">
+            <span class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-400">
+              <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Tìm tên môn học, mã học phần (VD: EAM2005, PHI1006, PSY1050) hoặc tác giả..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-navy focus:ring-2 focus:ring-navy/10 outline-none text-[14px] text-slate-800 placeholder:text-slate-400 transition-all"
+            />
+          </div>
+          <div class="md:col-span-4">
+            <select
+              id="formatFilter"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-navy focus:ring-2 focus:ring-navy/10 outline-none text-[14px] font-medium text-slate-700 cursor-pointer"
+            >
+              <option value="all">Tất cả định dạng</option>
+              <option value="Đề cương tóm tắt">Đề cương tóm tắt</option>
+              <option value="Sơ đồ tư duy (Mindmap)">Sơ đồ tư duy (Mindmap)</option>
+              <option value="Bộ thẻ Flashcard">Bộ thẻ Flashcard</option>
+              <option value="Hướng dẫn SPSS / NCKH">Hướng dẫn SPSS / NCKH</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Pills lọc nhóm ngành -->
+        <div id="categoryPills" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <!-- Lưới học liệu (4 cột desktop, 2 tablet, 1 mobile) -->
+      <div id="materialsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+
+      <!-- Trạng thái không có kết quả -->
+      <div id="emptyState" class="hidden text-center py-16 bg-white border border-slate-200 rounded-2xl">
+        <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800 mb-1">Không tìm thấy học liệu phù hợp</h3>
+        <p class="text-sm text-slate-500 mb-5">Thử đổi từ khóa hoặc đặt lại bộ lọc để xem toàn bộ 11 học liệu.</p>
+        <button
+          id="resetFiltersBtn"
+          type="button"
+          class="px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-hover text-white text-sm font-semibold transition-colors"
+        >
+          Đặt lại bộ lọc
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PHẦN 3: CÔNG CỤ MÔ PHỎNG DÒNG TIỀN ==================== -->
+    <section id="doanh-thu" class="bg-white border-y border-slate-200/80 py-16 sm:py-20">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-10">
+          <div class="inline-flex items-center px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11.5px] font-bold tracking-wider uppercase mb-4">
+            KẾ HOẠCH TÀI CHÍNH &amp; MÔ HÌNH DOANH THU
+          </div>
+          <h2 class="font-display text-[28px] sm:text-[34px] font-extrabold text-[#0F172A] tracking-tight leading-tight mb-3">
+            Công Cụ Mô Phỏng Dòng Tiền Hàng Tháng &amp; Hàng Năm
+          </h2>
+          <p class="max-w-2xl mx-auto text-[14.5px] sm:text-[15.5px] text-slate-500">
+            Điều chỉnh quy mô giao dịch tại Trường ĐH Giáo dục (~3.500 sinh viên) và tỷ lệ chia hoa hồng để lấy số liệu dự báo tài chính cho tiểu luận.
+          </p>
+        </div>
+
+        <!-- Khung tối xanh navy (#0F1E33) -->
+        <div class="bg-navy-deep rounded-[22px] p-6 sm:p-9 shadow-2xl text-white border border-slate-700/60">
+          <!-- 3 thanh trượt -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-7 mb-6">
+            <div>
+              <div class="flex items-center justify-between text-[13.5px] mb-3">
+                <span class="text-slate-300 font-medium">Lượt tải / tháng:</span>
+                <span id="simDownloadsLabel" class="font-bold text-amber-400">400 lượt</span>
+              </div>
+              <input id="simDownloads" type="range" min="10" max="2000" step="1" value="400" class="sim-slider w-full" />
+              <div class="flex justify-between text-[11.5px] text-slate-400 mt-2">
+                <span>10 lượt</span>
+                <span>1.000 lượt</span>
+                <span>2.000 lượt</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[13.5px] mb-3">
+                <span class="text-slate-300 font-medium">Giá trung bình / tài liệu:</span>
+                <span id="simPriceLabel" class="font-bold text-amber-400">25.000đ</span>
+              </div>
+              <input id="simPrice" type="range" min="15000" max="40000" step="1000" value="25000" class="sim-slider w-full" />
+              <div class="flex justify-between text-[11.5px] text-slate-400 mt-2">
+                <span>15.000đ</span>
+                <span>25.000đ</span>
+                <span>40.000đ</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[13.5px] mb-3 gap-2">
+                <span class="text-slate-300 font-medium">Phí nền tảng giữ lại (%):</span>
+                <span id="simFeeLabel" class="font-bold text-emerald-bright text-right">25% (Tác giả 75%)</span>
+              </div>
+              <input id="simFee" type="range" min="10" max="40" step="1" value="25" class="sim-slider w-full" />
+              <div class="flex justify-between text-[11.5px] text-slate-400 mt-2">
+                <span>10%</span>
+                <span>25%</span>
+                <span>40%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dải nút preset kiểm tra nhanh -->
+          <div class="flex flex-wrap items-center gap-2 mb-7 pb-6 border-b border-slate-700/60">
+            <span class="text-[11.5px] font-medium text-slate-400 mr-1">Mốc kiểm tra nhanh:</span>
+            <button type="button" data-preset="10" class="sim-preset px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors">
+              Thí điểm Q1 (10 lượt)
+            </button>
+            <button type="button" data-preset="28" class="sim-preset px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors">
+              Duy trì web (28 lượt)
+            </button>
+            <button type="button" data-preset="40" class="sim-preset px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors">
+              Mục tiêu năm 1 (40 lượt)
+            </button>
+            <button type="button" data-preset="400" class="sim-preset px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-navy hover:bg-navy-mid text-white border border-sky-500/40 transition-colors">
+              Mốc mẫu (400 lượt)
+            </button>
+          </div>
+
+          <!-- 3 ô kết quả -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-[#1E293B] border border-slate-700/70 rounded-2xl p-5">
+              <div class="text-[12.5px] text-slate-400 font-medium mb-1.5">Tổng giá trị giao dịch (GMV)</div>
+              <div id="simGmvMonth" class="font-display text-[22px] sm:text-[24px] font-extrabold text-white tracking-tight">10.000.000đ/tháng</div>
+              <div id="simGmvYear" class="text-[12.5px] text-slate-400 mt-1">120.000.000đ / năm</div>
+            </div>
+            <div class="bg-[#1E293B] border border-slate-700/70 rounded-2xl p-5">
+              <div class="text-[12.5px] text-slate-400 font-medium mb-1.5">Chi trả sinh viên tác giả</div>
+              <div id="simAuthorMonth" class="font-display text-[22px] sm:text-[24px] font-extrabold text-sky-400 tracking-tight">7.500.000đ/tháng</div>
+              <div id="simAuthorYear" class="text-[12.5px] text-slate-400 mt-1">90.000.000đ / năm</div>
+            </div>
+            <div class="bg-emerald-deep border border-emerald-bright/80 rounded-2xl p-5 shadow-lg shadow-emerald-950/30">
+              <div class="text-[12.5px] text-emerald-200 font-medium mb-1.5">Doanh thu ròng của nền tảng</div>
+              <div id="simPlatformMonth" class="font-display text-[22px] sm:text-[24px] font-extrabold text-emerald-bright tracking-tight">2.500.000đ/tháng</div>
+              <div id="simPlatformYear" class="text-[12.5px] text-emerald-300/80 mt-1">30.000.000đ / năm</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PHẦN 4: 4 QUY CHUẨN ĐẠO ĐỨC & KIỂM DUYỆT ==================== -->
+    <section id="kiem-duyet" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <div class="text-center mb-12">
+        <div class="inline-flex items-center px-3.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-navy text-[11.5px] font-bold tracking-wider uppercase mb-4">
+          QUẢN TRỊ RỦI RO &amp; PHÁP LÝ GIÁO DỤC
+        </div>
+        <h2 class="font-display text-[28px] sm:text-[34px] font-extrabold text-[#0F172A] tracking-tight leading-tight mb-3">
+          4 Quy Chuẩn Đạo Đức Học Thuật &amp; Kiểm Duyệt Bản Quyền
+        </h2>
+        <p class="max-w-2xl mx-auto text-[14.5px] sm:text-[15.5px] text-slate-500">
+          Đảm bảo tuân thủ quy chế đào tạo của ĐHQGHN và Luật Sở hữu trí tuệ trong môi trường đại học.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <article class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
+          <div class="w-11 h-11 rounded-xl bg-blue-50 text-navy font-extrabold text-[15px] flex items-center justify-center mb-5">01</div>
+          <h3 class="text-[16.5px] font-bold text-[#0F172A] mb-2.5">Xác thực điểm A/A+ chính chủ</h3>
+          <p class="text-[13.5px] text-slate-600 leading-relaxed">
+            Người bán phải dùng email @vnu.edu.vn và đối soát ảnh chụp bảng điểm học phần từ 8.5 trở lên trên cổng đào tạo ĐHQGHN.
+          </p>
+        </article>
+        <article class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
+          <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 font-extrabold text-[15px] flex items-center justify-center mb-5">02</div>
+          <h3 class="text-[16.5px] font-bold text-[#0F172A] mb-2.5">Cấm đề thi mật &amp; Bài làm sẵn</h3>
+          <p class="text-[13.5px] text-slate-600 leading-relaxed">
+            Nghiêm cấm mua bán ngân hàng đề thi chưa công bố, tiểu luận hoặc khóa luận hoàn chỉnh nhằm ngăn chặn hành vi đạo văn.
+          </p>
+        </article>
+        <article class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 font-extrabold text-[15px] flex items-center justify-center mb-5">03</div>
+          <h3 class="text-[16.5px] font-bold text-[#0F172A] mb-2.5">Chỉ duyệt học liệu tự hệ thống</h3>
+          <p class="text-[13.5px] text-slate-600 leading-relaxed">
+            Ưu tiên Sơ đồ tư duy (Mindmap), bộ thẻ Flashcard, hướng dẫn thao tác SPSS/Excel và ghi chú phương pháp học tập sáng tạo.
+          </p>
+        </article>
+        <article class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 font-extrabold text-[15px] flex items-center justify-center mb-5">04</div>
+          <h3 class="text-[16.5px] font-bold text-[#0F172A] mb-2.5">Đóng dấu Watermark chống sao chép</h3>
+          <p class="text-[13.5px] text-slate-600 leading-relaxed">
+            Mỗi tệp tải xuống được gắn tự động mã định danh người mua và watermark bảo vệ quyền tác giả của sinh viên biên soạn.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-slate-200 py-9">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-2.5">
+      <p class="text-[13.5px] font-semibold text-navy">
+        UED NoteMarket — Dự án tiểu luận học phần Khởi nghiệp trong lĩnh vực giáo dục (EAM2005) • Nhóm 5 • Trường Đại học Giáo dục – ĐHQGHN (VNU-UED).
+      </p>
+      <p class="text-[12.5px] text-slate-500">
+        Bản giao diện thử nghiệm (MVP) dành cho người dùng cuối — mọi thao tác thanh toán và gửi email đều là mô phỏng.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==================== NGĂN KÉO GIỎ HÀNG (CART DRAWER) ==================== -->
+  <div id="cartDrawer" class="hidden fixed inset-0 z-50 flex justify-end bg-slate-900/55 backdrop-blur-sm">
+    <div class="drawer-enter bg-white w-full max-w-[430px] h-full flex flex-col shadow-2xl">
+      <!-- Header xanh navy đậm -->
+      <div class="bg-navy px-5 py-4 flex items-center justify-between text-white shrink-0">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <h3 class="text-[17px] font-bold tracking-tight">Giỏ Học Liệu Của Bạn</h3>
+        </div>
+        <button
+          type="button"
+          data-close="cartDrawer"
+          aria-label="Đóng giỏ hàng"
+          class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
+        >
+          <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Danh sách học liệu (cuộn riêng) -->
+      <div id="cartItemsList" class="flex-1 overflow-y-auto custom-scroll p-5 space-y-3 bg-white"></div>
+
+      <!-- Chân giỏ hàng cố định -->
+      <div class="p-5 border-t border-slate-200 bg-white space-y-4 shrink-0">
+        <!-- Tổng thanh toán -->
+        <div class="flex items-center justify-between text-[16.5px]">
+          <span class="font-bold text-slate-900">Tổng thanh toán:</span>
+          <span id="cartTotalPrice" class="font-display text-[19px] font-extrabold text-navy">0đ</span>
+        </div>
+
+        <!-- Hộp tóm tắt chia doanh thu xanh lá rất nhạt -->
+        <div class="rounded-xl bg-emerald-50/80 border border-emerald-200 px-4 py-3 space-y-1.5 text-[13px]">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-700">• Chi trả sinh viên tác giả (75%):</span>
+            <span id="cartAuthorShare" class="font-bold text-emerald-brand">0đ</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-700">• Phí duy trì nền tảng (25%):</span>
+            <span id="cartPlatformShare" class="font-bold text-navy">0đ</span>
+          </div>
+        </div>
+
+        <!-- Ô BẮT BUỘC NHẬP EMAIL NHẬN TÀI LIỆU -->
+        <div class="space-y-1.5">
+          <label for="buyerEmailInput" class="block text-[13px] font-bold text-slate-800">
+            Email sinh viên nhận link tải tài liệu <span class="text-rose-500">*</span>
+          </label>
+          <input
+            id="buyerEmailInput"
+            type="email"
+            placeholder="mssv@vnu.edu.vn"
+            autocomplete="email"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-navy focus:ring-2 focus:ring-navy/10 outline-none text-[14px] text-slate-800 placeholder:text-slate-400 transition-all"
+          />
+          <p id="buyerEmailError" class="hidden text-[12px] font-medium text-rose-600"></p>
+          <p id="buyerEmailWarn" class="hidden text-[12px] font-medium text-amber-700 bg-amber-50 border border-amber-200/80 rounded-lg px-2.5 py-1.5">
+            Khuyến nghị dùng email @vnu.edu.vn để đối soát nhanh &amp; đóng dấu Watermark.
+          </p>
+        </div>
+
+        <!-- Nút xác nhận thanh toán xanh ngọc -->
+        <button
+          type="button"
+          id="confirmCheckoutBtn"
+          class="w-full py-3.5 rounded-xl bg-emerald-brand hover:bg-emerald-dark disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-[15px] shadow-sm transition-colors"
+        >
+          Xác nhận thanh toán mô phỏng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: THANH TOÁN QR & XÁC NHẬN EMAIL ==================== -->
+  <div id="qrPaymentModal" class="hidden fixed inset-0 z-[55] flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-navy px-5 py-4 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-[16.5px] font-bold">Thanh toán VietQR (Mô phỏng)</h3>
+          <p class="text-[11.5px] text-sky-100">Xác nhận gửi link tải kèm Watermark về email</p>
+        </div>
+        <button type="button" data-close="qrPaymentModal" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center space-y-2.5">
+          <div class="text-xs text-slate-600">
+            Mã đơn hàng: <strong id="qrOrderCode" class="text-navy">UED-000000</strong>
+          </div>
+
+          <!-- Mã QR vẽ bằng SVG sạch đẹp -->
+          <div class="w-40 h-40 mx-auto bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+            <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Mã QR thanh toán mô phỏng">
+              <rect width="120" height="120" fill="#ffffff"/>
+              <rect x="6" y="6" width="32" height="32" fill="#0F3D6E" rx="3"/>
+              <rect x="11" y="11" width="22" height="22" fill="#ffffff" rx="2"/>
+              <rect x="16" y="16" width="12" height="12" fill="#0F3D6E" rx="1"/>
+              <rect x="82" y="6" width="32" height="32" fill="#0F3D6E" rx="3"/>
+              <rect x="87" y="11" width="22" height="22" fill="#ffffff" rx="2"/>
+              <rect x="92" y="16" width="12" height="12" fill="#0F3D6E" rx="1"/>
+              <rect x="6" y="82" width="32" height="32" fill="#0F3D6E" rx="3"/>
+              <rect x="11" y="87" width="22" height="22" fill="#ffffff" rx="2"/>
+              <rect x="16" y="92" width="12" height="12" fill="#0F3D6E" rx="1"/>
+              <rect x="46" y="10" width="6" height="6" fill="#0F172A"/>
+              <rect x="58" y="10" width="12" height="6" fill="#0F172A"/>
+              <rect x="46" y="22" width="12" height="6" fill="#0F172A"/>
+              <rect x="66" y="22" width="8" height="8" fill="#059669"/>
+              <rect x="10" y="46" width="8" height="8" fill="#0F172A"/>
+              <rect x="24" y="46" width="12" height="6" fill="#0F172A"/>
+              <rect x="44" y="44" width="16" height="16" fill="#0F3D6E" rx="2"/>
+              <rect x="49" y="49" width="6" height="6" fill="#ffffff"/>
+              <rect x="66" y="46" width="10" height="6" fill="#0F172A"/>
+              <rect x="84" y="46" width="6" height="14" fill="#0F172A"/>
+              <rect x="96" y="46" width="14" height="6" fill="#0F172A"/>
+              <rect x="10" y="60" width="14" height="6" fill="#0F172A"/>
+              <rect x="30" y="64" width="8" height="10" fill="#0F172A"/>
+              <rect x="46" y="66" width="6" height="10" fill="#0F172A"/>
+              <rect x="60" y="62" width="14" height="8" fill="#0F172A"/>
+              <rect x="84" y="68" width="10" height="6" fill="#0F172A"/>
+              <rect x="102" y="62" width="8" height="12" fill="#0F172A"/>
+              <rect x="46" y="84" width="12" height="8" fill="#0F172A"/>
+              <rect x="64" y="82" width="8" height="16" fill="#0F172A"/>
+              <rect x="78" y="84" width="14" height="6" fill="#0F172A"/>
+              <rect x="98" y="82" width="12" height="12" fill="#059669" rx="2"/>
+              <rect x="46" y="100" width="10" height="12" fill="#0F172A"/>
+              <rect x="62" y="104" width="14" height="8" fill="#0F172A"/>
+              <rect x="84" y="98" width="8" height="14" fill="#0F172A"/>
+              <rect x="98" y="102" width="12" height="10" fill="#0F172A"/>
+            </svg>
+          </div>
+
+          <div class="text-sm text-slate-700">
+            Số tiền: <strong id="qrAmountText" class="text-navy text-lg">0đ</strong>
+          </div>
+          <div class="text-[12px] text-slate-600 flex justify-center gap-4">
+            <span>Tác giả (75%): <strong id="qrAuthorText" class="text-emerald-brand">0đ</strong></span>
+            <span>Nền tảng (25%): <strong id="qrPlatformText" class="text-navy">0đ</strong></span>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-slate-700 leading-relaxed">
+          Link tải tài liệu kèm dấu <strong>Watermark định danh</strong> sẽ được gửi về email:<br/>
+          <strong id="qrEmailText" class="text-emerald-dark break-all">mssv@vnu.edu.vn</strong>
+        </div>
+
+        <div class="space-y-2">
+          <button
+            type="button"
+            id="qrPaidConfirmBtn"
+            class="w-full py-3 rounded-xl bg-emerald-brand hover:bg-emerald-dark text-white font-bold text-sm transition-colors shadow-sm"
+          >
+            Mô phỏng đã chuyển khoản thành công
+          </button>
+          <button
+            type="button"
+            data-close="qrPaymentModal"
+            class="w-full py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold text-xs"
+          >
+            Quay lại giỏ hàng
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: XEM TRƯỚC 2 TRANG CÓ WATERMARK ==================== -->
+  <div id="previewModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span id="previewCodeBadge" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-navy"></span>
+            <span id="previewFormatBadge" class="text-xs font-medium px-2 py-0.5 rounded bg-sky-50 text-navy"></span>
+            <span id="previewGradeBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700"></span>
+          </div>
+          <h3 id="previewTitle" class="text-[16.5px] font-bold text-slate-900 leading-snug"></h3>
+          <p id="previewAuthor" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" data-close="previewModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex rounded-lg bg-slate-200/70 p-1">
+          <button type="button" id="previewTab1" class="px-3 py-1 rounded-md text-xs font-semibold bg-white text-navy shadow-sm">Trang 1 / 2</button>
+          <button type="button" id="previewTab2" class="px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900">Trang 2 / 2</button>
+        </div>
+        <span class="text-[11.5px] text-slate-500 font-medium">Bản xem thử có đóng dấu Watermark</span>
+      </div>
+
+      <div class="relative p-5 sm:p-6 overflow-y-auto custom-scroll bg-slate-100 flex-1">
+        <div class="relative bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-sm min-h-[290px] overflow-hidden">
+          <!-- Watermark chéo bán trong suốt -->
+          <div class="watermark-overlay absolute inset-0 flex items-center justify-center overflow-hidden">
+            <div id="previewWatermarkText" class="text-navy/10 font-extrabold text-lg sm:text-2xl tracking-wider -rotate-[24deg] text-center select-none whitespace-nowrap">
+              UED NOTEMARKET • BẢN XEM THỬ
+            </div>
+          </div>
+          <div id="previewPageContent" class="relative z-10 text-[13.5px] text-slate-700 leading-relaxed space-y-3"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-4 border-t border-slate-100 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span id="previewPrice" class="font-display text-xl font-extrabold text-navy"></span>
+          <span class="ml-2 text-xs font-semibold text-emerald-brand">Tác giả nhận 75%</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" data-close="previewModal" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50">
+            Đóng
+          </button>
+          <button type="button" id="previewAddCartBtn" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-hover text-white text-sm font-semibold transition-colors">
+            + Thêm vào giỏ hàng
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ĐĂNG NHẬP / ĐĂNG KÝ SINH VIÊN ==================== -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Đăng nhập Sinh viên UED</h3>
+        <button type="button" data-close="authModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="authForm" class="p-6 space-y-4">
+        <div class="p-3 rounded-xl bg-sky-50 border border-sky-200/80 text-xs text-navy leading-relaxed">
+          Chỉ là <strong>đăng nhập mô phỏng</strong> cho bài tiểu luận — không dùng mật khẩu thật. Thông tin lưu cục bộ trên trình duyệt của bạn.
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Họ và tên sinh viên</label>
+          <input id="authNameInput" type="text" required placeholder="VD: Nguyễn Minh Anh" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-navy focus:ring-2 focus:ring-navy/10 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email trường (@vnu.edu.vn)</label>
+          <input id="authEmailInput" type="email" required placeholder="mssv@vnu.edu.vn" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-navy focus:ring-2 focus:ring-navy/10 outline-none text-sm" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navy-hover text-white font-semibold text-sm transition-colors">
+          Xác nhận đăng nhập
+        </button>
+        <button type="button" id="quickLoginBtn" class="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors">
+          Đăng nhập nhanh bằng tài khoản mẫu
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ĐĂNG BÁN GHI CHÚ ĐIỂM A (2 TAB) ==================== -->
+  <div id="sellModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">+ Đăng bán ghi chú điểm A</h3>
+          <p class="text-xs text-slate-500">Học liệu sau khi gửi sẽ ở trạng thái Chờ duyệt.</p>
+        </div>
+        <button type="button" data-close="sellModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- 2 Tabs -->
+      <div class="px-6 pt-3 pb-2 bg-slate-50 border-b border-slate-200 flex gap-2">
+        <button type="button" id="sellTabForm" class="px-4 py-2 rounded-lg text-xs font-bold bg-navy text-white">
+          Gửi bài mới
+        </button>
+        <button type="button" id="sellTabList" class="px-4 py-2 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:text-navy">
+          Bài đã gửi (Chờ duyệt) <span id="sellTabCount" class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px]">0</span>
+        </button>
+      </div>
+
+      <!-- Tab 1: Form gửi bài mới -->
+      <form id="sellForm" class="p-6 overflow-y-auto custom-scroll space-y-4">
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-[12px] text-amber-900 leading-relaxed">
+          Trong thực tế triển khai, bài gửi sẽ đổ về <strong>Google Form / Google Sheet và Google Drive nội bộ của nhóm 5</strong> để 2 thành viên duyệt thủ công và xóa ảnh bảng điểm ngay sau khi xác minh.
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tên tài liệu *</label>
+          <input id="sellTitle" type="text" required placeholder="VD: Mindmap & Đề cương Tâm lý học đại cương" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-navy outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Mã học phần *</label>
+            <input id="sellCode" type="text" required placeholder="VD: PSY1050" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-navy outline-none text-sm uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Điểm tổng kết học phần (≥ 8.5) *</label>
+            <input id="sellGrade" type="number" step="0.1" min="8.5" max="10" required placeholder="9.0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-navy outline-none text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nhóm ngành *</label>
+            <select id="sellCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-navy outline-none text-sm">
+              <option>Môn chung ĐHQGHN</option>
+              <option>Quản trị chất lượng Giáo dục</option>
+              <option>Tâm lý học &amp; Tham vấn</option>
+              <option>Quản trị Giáo dục</option>
+              <option>Nghiệp vụ Sư phạm</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Định dạng *</label>
+            <select id="sellFormat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-navy outline-none text-sm">
+              <option>Đề cương tóm tắt</option>
+              <option>Sơ đồ tư duy (Mindmap)</option>
+              <option>Bộ thẻ Flashcard</option>
+              <option>Hướng dẫn SPSS / NCKH</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Giá đề xuất (15.000đ – 35.000đ) *</label>
+            <input id="sellPrice" type="number" min="15000" max="35000" step="1000" required value="25000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-navy outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Email @vnu.edu.vn *</label>
+            <input id="sellEmail" type="email" required placeholder="mssv@vnu.edu.vn" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-navy outline-none text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tên tệp PDF/tài liệu *</label>
+            <input id="sellDocFile" type="text" required placeholder="VD: TomTat_PSY1050.pdf" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-navy outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tên ảnh bảng điểm (mô phỏng) *</label>
+            <input id="sellTranscriptFile" type="text" required placeholder="VD: BangDiem_PSY1050.png" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-navy outline-none text-sm" />
+          </div>
+        </div>
+        <label class="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <input id="sellCommit" type="checkbox" required class="mt-0.5 accent-navy w-4 h-4 rounded" />
+          <span>Tôi cam kết học liệu do bản thân tự biên soạn, <strong>không chứa đề thi mật</strong>, tiểu luận làm sẵn hay ảnh chụp slide/giáo trình gốc.</span>
+        </label>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" data-close="sellModal" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50">Đóng</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-hover text-white text-sm font-semibold">Gửi chờ kiểm duyệt</button>
+        </div>
+      </form>
+
+      <!-- Tab 2: Danh sách bài đã gửi (CHỈ XEM, không có nút sửa/xóa/tự duyệt) -->
+      <div id="sellSubmissionsView" class="hidden p-6 overflow-y-auto custom-scroll space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TÀI LIỆU ĐÃ MUA (LINK EMAIL) ==================== -->
+  <div id="purchasedModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Tài liệu đã mua (link email)</h3>
+          <p class="text-xs text-slate-500">Lịch sử đơn hàng mô phỏng đã gửi link tải về email của bạn.</p>
+        </div>
+        <button type="button" data-close="purchasedModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="purchasedListBody" class="p-6 overflow-y-auto custom-scroll space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    /**
+     * MẢNG HẰNG SỐ 11 HỌC LIỆU (CHẾ ĐỘ CHỈ ĐỌC - READ-ONLY CATALOG)
+     */
+    const MATERIALS = [
+      { id: 1, code: 'BCD', category: 'Môn chung ĐHQGHN', grade: '✓ 9', format: 'Đề cương tóm tắt', rating: '4.9', title: 'Câu hỏi ôn tập Chủ nghĩa xã hội Khoa học', author: 'Nguyễn Văn D ( K.... TLH)', meta: '20 trang PDF • 4.8 MB', price: 20000 },
+      { id: 2, code: 'ABC', category: 'Môn chung ĐHQGHN', grade: '✓ 8.9', format: 'Sơ đồ tư duy (Mindmap)', rating: '4.9', title: 'Trọn bộ MindMap & Đề cương tóm tắt Kinh tế chính trị Mác – Lênin', author: 'Nguyễn Văn C ( K....TLH )', meta: '20 trang PDF • 4.8 MB', price: 25000 },
+      { id: 3, code: 'PSE', category: 'Môn chung ĐHQGHN', grade: '✓ 9', format: 'Sơ đồ tư duy (Mindmap)', rating: '4.9', title: 'Đề cương tóm tắt & Câu hỏi ôn tập Tư tưởng Hồ Chí Minh', author: 'Nguyễn Văn B ( K... QTCLGD)', meta: '20 trang PDF • 4.8 MB', price: 25000 },
+      { id: 4, code: 'EAM2002', category: 'Quản trị chất lượng Giáo dục', grade: '✓ Điểm A+ (9.5)', format: 'Sơ đồ tư duy (Mindmap)', rating: '5.0', title: 'Trọn bộ Mindmap & Đại cương về Quản trị chất lượng trong Giáo dục', author: 'Nguyễn Văn A (K... QTCLGD)', meta: '22 trang PDF màu • 9.2 MB', price: 25000 },
+      { id: 5, code: 'QEM3012', category: 'Quản trị chất lượng Giáo dục', grade: '✓ Điểm A (9.0)', format: 'Hướng dẫn SPSS / NCKH', rating: '4.9', title: 'Cẩm nang thực hành xử lý số liệu SPSS & Thống kê nghiên cứu giáo dục', author: 'Trần Văn B (K... QTCLGD)', meta: '38 trang PDF + File mẫu • 14.5 MB', price: 35000 },
+      { id: 6, code: 'PSY1050', category: 'Tâm lý học & Tham vấn', grade: '✓ Điểm A+ (9.6)', format: 'Bộ thẻ Flashcard', rating: '4.9', title: 'Hệ thống 150 Flashcard & Sơ đồ Tâm lý học Phát triển và Lứa tuổi', author: 'Nguyễn Văn E (K..... Tâm lý học)', meta: '150 thẻ Anki/Quizlet + 15 trang PDF', price: 20000 },
+      { id: 7, code: 'EDM2010', category: 'Quản trị Giáo dục', grade: '✓ Điểm A (8.8)', format: 'Đề cương tóm tắt', rating: '4.8', title: 'Tóm tắt Lý luận Quản lý Giáo dục & Pháp luật Giáo dục Việt Nam', author: 'Phạm Quốc Bảo (K66 QLGD)', meta: '28 trang PDF • 6.1 MB', price: 25000 },
+      { id: 8, code: 'PED2004', category: 'Nghiệp vụ Sư phạm', grade: '✓ Điểm A+ (9.4)', format: 'Sơ đồ tư duy (Mindmap)', rating: '5.0', title: 'Sơ đồ tư duy Lý luận Dạy học & Thiết kế Kế hoạch bài dạy', author: 'Nguyễn Văn A (K66 Sư phạm Ngữ văn)', meta: '26 trang PDF màu • 11.0 MB', price: 30000 },
+      { id: 9, code: 'PHI1006', category: 'Môn chung ĐHQGHN', grade: '✓ Điểm A (8.7)', format: 'Đề cương tóm tắt', rating: '4.8', title: 'Mindmap & Câu hỏi ôn tập Triết học Mác - Lênin (PHI1006 - UED)', author: 'Nguyễn Văn A (K... Sư phạm Toán)', meta: '30 trang PDF • 5.8 MB', price: 15000 },
+      { id: 10, code: 'QEM2025', category: 'Quản trị chất lượng Giáo dục', grade: '✓ Điểm A+ (9.3)', format: 'Hướng dẫn SPSS / NCKH', rating: '4.9', title: 'Cẩm nang Đo lường và Đánh giá trong Giáo dục (Ma trận đề & Excel)', author: 'Nguyễn Văn C (K... QTCLGD)', meta: '24 trang PDF + Mẫu Excel • 7.4 MB', price: 29000 },
+      { id: 11, code: 'PSY3018', category: 'Tâm lý học & Tham vấn', grade: '✓ Điểm A (9.1)', format: 'Đề cương tóm tắt', rating: '4.8', title: 'Tổng hợp Kỹ năng Tham vấn Học đường & Tình huống tâm lý', author: 'Trần Văn A (K.... Tham vấn học đường)', meta: '25 trang PDF • 6.9 MB', price: 25000 },
+    ];
+
+    const FILTER_CATEGORIES = [
+      'Tất cả',
+      'Môn chung ĐHQGHN',
+      'Quản trị chất lượng Giáo dục',
+      'Tâm lý học & Tham vấn',
+      'Quản trị Giáo dục',
+    ];
+
+    const STORAGE_KEYS = {
+      cart: 'ued_nm_cart_v2',
+      user: 'ued_nm_user_v2',
+      orders: 'ued_nm_orders_v2',
+      submissions: 'ued_nm_submissions_v2',
+    };
+
+    const state = {
+      search: '',
+      format: 'all',
+      category: 'Tất cả',
+      cart: loadJSON(STORAGE_KEYS.cart, []),
+      user: loadJSON(STORAGE_KEYS.user, null),
+      orders: loadJSON(STORAGE_KEYS.orders, []),
+      submissions: loadJSON(STORAGE_KEYS.submissions, []),
+      activePreviewId: null,
+      pendingOrder: null,
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function saveJSON(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch {}
+    }
+
+    function formatVND(amount) {
+      return Number(amount).toLocaleString('vi-VN') + 'đ';
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const cls =
+        type === 'error'
+          ? 'bg-rose-600 text-white'
+          : type === 'info'
+          ? 'bg-navy text-white'
+          : 'bg-emerald-brand text-white';
+      el.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-[13.5px] font-medium leading-snug ${cls}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 3600);
+    }
+
+    // ==================== RENDER FILTER PILLS ====================
+    function renderCategoryPills() {
+      const wrap = document.getElementById('categoryPills');
+      wrap.innerHTML = FILTER_CATEGORIES.map((cat) => {
+        const active = state.category === cat;
+        const cls = active
+          ? 'bg-navy text-white border-navy shadow-sm'
+          : 'bg-white text-slate-600 border-slate-200 hover:border-navy/40 hover:text-navy';
+        return `<button type="button" data-cat="${cat}" class="px-3.5 py-1.5 rounded-full border text-[13px] font-semibold transition-all ${cls}">${cat}</button>`;
+      }).join('');
+
+      wrap.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.category = btn.getAttribute('data-cat');
+          renderCategoryPills();
+          renderMaterials();
+        });
+      });
+    }
+
+    // ==================== RENDER 11 HỌC LIỆU ====================
+    function renderMaterials() {
+      const grid = document.getElementById('materialsGrid');
+      const empty = document.getElementById('emptyState');
+      const countText = document.getElementById('materialCountText');
+      const q = state.search.trim().toLowerCase();
+
+      const filtered = MATERIALS.filter((item) => {
+        const matchCat = state.category === 'Tất cả' || item.category === state.category;
+        const matchFmt = state.format === 'all' || item.format === state.format;
+        const matchSearch =
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.code.toLowerCase().includes(q) ||
+          item.author.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q);
+        return matchCat && matchFmt && matchSearch;
+      });
+
+      countText.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered
+        .map((m) => {
+          const inCart = state.cart.includes(m.id);
+          return `
+            <article class="bg-white border border-slate-200/90 rounded-[16px] p-5 flex flex-col h-full shadow-sm hover:shadow-md hover:border-navy/30 transition-all">
+              <!-- Ngành & Điểm -->
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-md bg-sky-50 text-navy text-[11px] font-bold truncate max-w-[56%]" title="${m.category}">
+                  ${m.category}
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60 text-[11px] font-bold shrink-0">
+                  ${m.grade}
+                </span>
+              </div>
+
+              <!-- Mã môn • Định dạng • Sao -->
+              <div class="flex items-center justify-between gap-2 text-[11.5px] text-slate-500 mb-3">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10.5px] shrink-0">${m.code}</span>
+                  <span>•</span>
+                  <span class="truncate">${m.format}</span>
+                </div>
+                <span class="inline-flex items-center gap-0.5 text-amber-500 font-bold shrink-0">
+                  ★ ${m.rating}
+                </span>
+              </div>
+
+              <!-- Tiêu đề (tối đa 2 dòng + tooltip full title) -->
+              <h3 class="text-[15.5px] font-bold text-[#0F172A] leading-snug mb-3.5 line-clamp-2 min-h-[43px]" title="${m.title}">
+                ${m.title}
+              </h3>
+
+              <!-- Tác giả & Số trang -->
+              <div class="space-y-1.5 text-[12.5px] text-slate-500 mb-4">
+                <div class="flex items-center gap-2 truncate" title="${m.author}">
+                  <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm0 14.27L5 13.45V17c0 2.21 3.13 4 7 4s7-1.79 7-4v-3.55l-7 3.82z"/>
+                  </svg>
+                  <span class="truncate">${m.author}</span>
+                </div>
+                <div class="flex items-center gap-2 truncate">
+                  <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                  </svg>
+                  <span class="truncate">${m.meta}</span>
+                </div>
+              </div>
+
+              <!-- Giá & 2 nút hành động -->
+              <div class="mt-auto pt-3.5 border-t border-slate-100">
+                <div class="flex items-baseline justify-between gap-2 mb-3.5">
+                  <span class="font-display text-[20px] font-extrabold text-navy tracking-tight">${formatVND(m.price)}</span>
+                  <span class="text-[11.5px] font-semibold text-emerald-brand">Tác giả nhận 75%</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    data-preview="${m.id}"
+                    class="px-2.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[12.5px] font-semibold transition-colors inline-flex items-center justify-center gap-1 leading-tight"
+                  >
+                    <span>Xem thử 2 trang</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-add="${m.id}"
+                    class="px-2.5 py-2.5 rounded-xl ${
+                      inCart
+                        ? 'bg-emerald-brand hover:bg-emerald-dark'
+                        : 'bg-navy hover:bg-navy-hover'
+                    } text-white text-[12.5px] font-semibold transition-colors inline-flex items-center justify-center"
+                  >
+                    ${inCart ? '✓ Trong giỏ' : '+ Giỏ hàng'}
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      grid.querySelectorAll('[data-preview]').forEach((btn) => {
+        btn.addEventListener('click', () => openPreviewModal(Number(btn.getAttribute('data-preview'))));
+      });
+      grid.querySelectorAll('[data-add]').forEach((btn) => {
+        btn.addEventListener('click', () => addToCart(Number(btn.getAttribute('data-add'))));
+      });
+    }
+
+    // ==================== MODAL XEM TRƯỚC 2 TRANG ====================
+    function openPreviewModal(id) {
+      const m = MATERIALS.find((x) => x.id === id);
+      if (!m) return;
+      state.activePreviewId = id;
+
+      document.getElementById('previewCodeBadge').textContent = m.code;
+      document.getElementById('previewFormatBadge').textContent = m.format;
+      document.getElementById('previewGradeBadge').textContent = m.grade;
+      document.getElementById('previewTitle').textContent = m.title;
+      document.getElementById('previewAuthor').textContent = `Tác giả: ${m.author} • ${m.meta}`;
+      document.getElementById('previewPrice').textContent = formatVND(m.price);
+      document.getElementById('previewWatermarkText').textContent = `UED NOTEMARKET • BẢN XEM THỬ • ${m.code}`;
+
+      renderPreviewPage(m, 1);
+      openModal('previewModal');
+    }
+
+    function renderPreviewPage(m, page) {
+      const tab1 = document.getElementById('previewTab1');
+      const tab2 = document.getElementById('previewTab2');
+      const body = document.getElementById('previewPageContent');
+
+      if (page === 1) {
+        tab1.className = 'px-3 py-1 rounded-md text-xs font-semibold bg-white text-navy shadow-sm';
+        tab2.className = 'px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900';
+        body.innerHTML = `
+          <div class="text-xs font-bold text-navy uppercase tracking-wider">Trang 1 • Mục lục &amp; Trọng tâm ôn thi</div>
+          <h4 class="text-base font-extrabold text-slate-900">${m.title}</h4>
+          <p class="text-slate-600">Tài liệu tự hệ thống bám sát mã học phần <strong>${m.code}</strong> tại Trường Đại học Giáo dục – ĐHQGHN.</p>
+          <ul class="list-disc pl-5 space-y-1.5 text-slate-700">
+            <li><strong>Phần I:</strong> Sơ đồ tổng quan kiến thức và các khái niệm cốt lõi.</li>
+            <li><strong>Phần II:</strong> Nội dung trọng tâm hay xuất hiện trong đề thi cuối kỳ.</li>
+            <li><strong>Phần III:</strong> Bảng so sánh, ví dụ minh họa và lỗi thường gặp.</li>
+            <li><strong>Phần IV:</strong> Câu hỏi tự luyện kèm hướng dẫn làm bài ngắn gọn.</li>
+          </ul>
+          <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200/80 text-xs text-emerald-800">
+            ✓ Đã xác minh điểm học phần <strong>${m.grade}</strong> bởi đội ngũ kiểm duyệt UED NoteMarket.
+          </div>
+        `;
+      } else {
+        tab2.className = 'px-3 py-1 rounded-md text-xs font-semibold bg-white text-navy shadow-sm';
+        tab1.className = 'px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900';
+        const svgIllustration = `
+          <svg viewBox="0 0 420 110" class="w-full h-auto rounded-lg border border-slate-200 bg-sky-50/40" xmlns="http://www.w3.org/2000/svg">
+            <rect x="155" y="14" width="110" height="28" rx="8" fill="#0F3D6E"/>
+            <text x="210" y="32" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">${m.code} – Trọng tâm</text>
+            <line x1="210" y1="42" x2="75" y2="66" stroke="#94A3B8" stroke-width="2"/>
+            <line x1="210" y1="42" x2="210" y2="66" stroke="#94A3B8" stroke-width="2"/>
+            <line x1="210" y1="42" x2="345" y2="66" stroke="#94A3B8" stroke-width="2"/>
+            <rect x="18" y="66" width="114" height="28" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+            <text x="75" y="84" text-anchor="middle" fill="#047857" font-size="10" font-weight="600">Khái niệm cốt lõi</text>
+            <rect x="153" y="66" width="114" height="28" rx="7" fill="#ffffff" stroke="#0F3D6E" stroke-width="1.5"/>
+            <text x="210" y="84" text-anchor="middle" fill="#0F3D6E" font-size="10" font-weight="600">Ví dụ &amp; Vận dụng</text>
+            <rect x="288" y="66" width="114" height="28" rx="7" fill="#ffffff" stroke="#D97706" stroke-width="1.5"/>
+            <text x="345" y="84" text-anchor="middle" fill="#B45309" font-size="10" font-weight="600">Mẹo ghi nhớ nhanh</text>
+          </svg>
+        `;
+        body.innerHTML = `
+          <div class="text-xs font-bold text-navy uppercase tracking-wider">Trang 2 • Minh họa cấu trúc &amp; Tóm tắt nhanh</div>
+          ${svgIllustration}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="font-bold text-navy text-xs mb-1">1. Ý chính cần nhớ</div>
+              <p class="text-xs text-slate-600">Cô đọng kiến thức chương học thành gạch đầu dòng dễ học thuộc.</p>
+            </div>
+            <div class="p-3 rounded-lg bg-emerald-50/70 border border-emerald-200">
+              <div class="font-bold text-emerald-800 text-xs mb-1">2. Định dạng bàn giao</div>
+              <p class="text-xs text-slate-600">${m.meta} — gửi kèm Watermark định danh về email người mua.</p>
+            </div>
+          </div>
+          <p class="text-[11.5px] text-slate-400 italic">
+            ... Nội dung đầy đủ sẽ được gửi link tải qua email sau khi thanh toán.
+          </p>
+        `;
+      }
+    }
+
+    // ==================== GIỎ HÀNG & Ô EMAIL NHẬN TÀI LIỆU ====================
+    function addToCart(id) {
+      if (state.cart.includes(id)) {
+        showToast('Học liệu này đã có trong giỏ hàng.', 'info');
+        openCartDrawer();
+        return;
+      }
+      state.cart.push(id);
+      saveJSON(STORAGE_KEYS.cart, state.cart);
+      updateCartUI();
+      renderMaterials();
+      showToast('Đã thêm học liệu vào giỏ hàng!');
+    }
+
+    function removeFromCart(id) {
+      state.cart = state.cart.filter((x) => x !== id);
+      saveJSON(STORAGE_KEYS.cart, state.cart);
+      updateCartUI();
+      renderMaterials();
+    }
+
+    function updateEmailValidationHint() {
+      const emailInput = document.getElementById('buyerEmailInput');
+      const warnEl = document.getElementById('buyerEmailWarn');
+      const errEl = document.getElementById('buyerEmailError');
+      const val = emailInput.value.trim();
+
+      errEl.classList.add('hidden');
+      emailInput.classList.remove('border-rose-500');
+
+      if (val && isValidEmail(val) && !val.toLowerCase().endsWith('@vnu.edu.vn')) {
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+    }
+
+    function updateCartUI() {
+      const count = state.cart.length;
+      document.getElementById('cartCountBadge').textContent = count;
+
+      const list = document.getElementById('cartItemsList');
+      const items = state.cart.map((id) => MATERIALS.find((m) => m.id === id)).filter(Boolean);
+      const total = items.reduce((sum, m) => sum + m.price, 0);
+      const authorShare = Math.round(total * 0.75);
+      const platformShare = total - authorShare;
+
+      document.getElementById('cartTotalPrice').textContent = formatVND(total);
+      document.getElementById('cartAuthorShare').textContent = formatVND(authorShare);
+      document.getElementById('cartPlatformShare').textContent = formatVND(platformShare);
+      document.getElementById('confirmCheckoutBtn').disabled = items.length === 0;
+
+      if (items.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-14 px-4">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+              </svg>
+            </div>
+            <p class="text-sm font-bold text-slate-700">Giỏ học liệu đang trống</p>
+            <p class="text-xs text-slate-500 mt-1 mb-5">Chọn học liệu từ kho UED để thêm vào giỏ hàng nhé.</p>
+            <button type="button" data-close="cartDrawer" class="px-4 py-2 rounded-xl bg-navy hover:bg-navy-hover text-white text-xs font-semibold transition-colors">
+              Quay lại xem học liệu
+            </button>
+          </div>
+        `;
+        list.querySelector('[data-close="cartDrawer"]')?.addEventListener('click', () => closeModal('cartDrawer'));
+        return;
+      }
+
+      list.innerHTML = items
+        .map(
+          (m) => `
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[12px] font-extrabold text-navy tracking-wide">${m.code}</span>
+              <button type="button" data-remove="${m.id}" class="text-[12.5px] font-semibold text-rose-600 hover:text-rose-700 hover:underline">
+                Xóa
+              </button>
+            </div>
+            <div class="text-[14.5px] font-bold text-slate-900 leading-snug">${m.title}</div>
+            <div class="text-[12.5px] text-slate-500">${m.author}</div>
+            <div class="font-display text-[16px] font-extrabold text-navy pt-0.5">${formatVND(m.price)}</div>
+          </div>
+        `
+        )
+        .join('');
+
+      list.querySelectorAll('[data-remove]').forEach((btn) => {
+        btn.addEventListener('click', () => removeFromCart(Number(btn.getAttribute('data-remove'))));
+      });
+    }
+
+    function openCartDrawer() {
+      const emailInput = document.getElementById('buyerEmailInput');
+      if (state.user && !emailInput.value.trim()) {
+        emailInput.value = state.user.email;
+      }
+      updateEmailValidationHint();
+      updateCartUI();
+      openModal('cartDrawer');
+    }
+
+    function handleConfirmCheckout() {
+      const items = state.cart.map((id) => MATERIALS.find((m) => m.id === id)).filter(Boolean);
+      if (items.length === 0) {
+        showToast('Giỏ hàng đang trống!', 'error');
+        return;
+      }
+
+      const emailInput = document.getElementById('buyerEmailInput');
+      const errEl = document.getElementById('buyerEmailError');
+      const email = emailInput.value.trim();
+
+      if (!email) {
+        errEl.textContent = 'Vui lòng nhập email sinh viên để nhận link tải tài liệu.';
+        errEl.classList.remove('hidden');
+        emailInput.classList.add('border-rose-500');
+        emailInput.focus();
+        return;
+      }
+      if (!isValidEmail(email)) {
+        errEl.textContent = 'Địa chỉ email chưa đúng định dạng (VD: mssv@vnu.edu.vn).';
+        errEl.classList.remove('hidden');
+        emailInput.classList.add('border-rose-500');
+        emailInput.focus();
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      emailInput.classList.remove('border-rose-500');
+      updateEmailValidationHint();
+
+      const total = items.reduce((s, m) => s + m.price, 0);
+      const authorShare = Math.round(total * 0.75);
+      const platformShare = total - authorShare;
+      const orderCode = 'UED-' + Math.floor(100000 + Math.random() * 900000);
+
+      state.pendingOrder = {
+        orderCode,
+        email,
+        total,
+        authorShare,
+        platformShare,
+        items: items.map((m) => ({ id: m.id, code: m.code, title: m.title, price: m.price, format: m.format })),
+        createdAt: new Date().toLocaleString('vi-VN'),
+      };
+
+      document.getElementById('qrOrderCode').textContent = orderCode;
+      document.getElementById('qrAmountText').textContent = formatVND(total);
+      document.getElementById('qrAuthorText').textContent = formatVND(authorShare);
+      document.getElementById('qrPlatformText').textContent = formatVND(platformShare);
+      document.getElementById('qrEmailText').textContent = email;
+
+      closeModal('cartDrawer');
+      openModal('qrPaymentModal');
+    }
+
+    function completeQrPayment() {
+      if (!state.pendingOrder) return;
+      const order = state.pendingOrder;
+      state.orders.unshift(order);
+      state.cart = [];
+      saveJSON(STORAGE_KEYS.orders, state.orders);
+      saveJSON(STORAGE_KEYS.cart, state.cart);
+      state.pendingOrder = null;
+
+      updateCartUI();
+      updateAuthUI();
+      renderMaterials();
+      closeModal('qrPaymentModal');
+
+      showToast(`Đã gửi link tải kèm Watermark về email ${order.email} (mô phỏng).`);
+    }
+
+    // ==================== MÔ PHỎNG DÒNG TIỀN ====================
+    function updateSimulator() {
+      const downloads = Number(document.getElementById('simDownloads').value);
+      const price = Number(document.getElementById('simPrice').value);
+      const feePct = Number(document.getElementById('simFee').value);
+      const authorPct = 100 - feePct;
+
+      const gmvMonth = downloads * price;
+      const gmvYear = gmvMonth * 12;
+      const platformMonth = Math.round(gmvMonth * (feePct / 100));
+      const platformYear = platformMonth * 12;
+      const authorMonth = gmvMonth - platformMonth;
+      const authorYear = authorMonth * 12;
+
+      document.getElementById('simDownloadsLabel').textContent = `${downloads.toLocaleString('vi-VN')} lượt`;
+      document.getElementById('simPriceLabel').textContent = formatVND(price);
+      document.getElementById('simFeeLabel').textContent = `${feePct}% (Tác giả ${authorPct}%)`;
+
+      document.getElementById('simGmvMonth').textContent = `${formatVND(gmvMonth)}/tháng`;
+      document.getElementById('simGmvYear').textContent = `${formatVND(gmvYear)} / năm`;
+      document.getElementById('simAuthorMonth').textContent = `${formatVND(authorMonth)}/tháng`;
+      document.getElementById('simAuthorYear').textContent = `${formatVND(authorYear)} / năm`;
+      document.getElementById('simPlatformMonth').textContent = `${formatVND(platformMonth)}/tháng`;
+      document.getElementById('simPlatformYear').textContent = `${formatVND(platformYear)} / năm`;
+    }
+
+    // ==================== TÀI KHOẢN & BÀI GỬI DUYỆT ====================
+    function updateAuthUI() {
+      const label = document.getElementById('authBtnLabel');
+      const totalPurchasedItems = state.orders.reduce((s, o) => s + o.items.length, 0);
+      document.getElementById('purchasedCountBadge').textContent = totalPurchasedItems;
+      document.getElementById('submissionsCountBadge').textContent = state.submissions.length;
+      document.getElementById('sellTabCount').textContent = state.submissions.length;
+
+      if (state.user) {
+        label.textContent = state.user.name;
+        document.getElementById('dropdownUserName').textContent = state.user.name;
+        document.getElementById('dropdownUserEmail').textContent = state.user.email;
+      } else {
+        label.textContent = 'Đăng nhập';
+        document.getElementById('userDropdown').classList.add('hidden');
+      }
+    }
+
+    function renderPurchasedModal() {
+      const body = document.getElementById('purchasedListBody');
+      if (state.orders.length === 0) {
+        body.innerHTML = `<p class="text-sm text-slate-500 text-center py-8">Chưa có đơn hàng mô phỏng nào.</p>`;
+        return;
+      }
+      body.innerHTML = state.orders
+        .map(
+          (o) => `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <strong class="text-navy">${o.orderCode}</strong>
+              <span class="text-slate-500">${o.createdAt}</span>
+            </div>
+            <div class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-lg px-2.5 py-1.5 break-all">
+              Đã gửi link tải về: <strong>${o.email}</strong>
+            </div>
+            <ul class="space-y-1 text-sm text-slate-800">
+              ${o.items.map((it) => `<li class="flex justify-between gap-2"><span class="truncate">• [${it.code}] ${it.title}</span><span class="font-bold text-navy shrink-0">${formatVND(it.price)}</span></li>`).join('')}
+            </ul>
+            <div class="text-xs text-right font-bold text-slate-700 pt-1 border-t border-slate-200">
+              Tổng: ${formatVND(o.total)} (Tác giả ${formatVND(o.authorShare)} • Sàn ${formatVND(o.platformShare)})
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function switchSellTab(tab) {
+      const formBtn = document.getElementById('sellTabForm');
+      const listBtn = document.getElementById('sellTabList');
+      const formEl = document.getElementById('sellForm');
+      const listEl = document.getElementById('sellSubmissionsView');
+
+      if (tab === 'form') {
+        formBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold bg-navy text-white';
+        listBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:text-navy';
+        formEl.classList.remove('hidden');
+        listEl.classList.add('hidden');
+      } else {
+        listBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold bg-navy text-white';
+        formBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:text-navy';
+        formEl.classList.add('hidden');
+        listEl.classList.remove('hidden');
+        renderSubmissionsList();
+      }
+    }
+
+    function renderSubmissionsList() {
+      const el = document.getElementById('sellSubmissionsView');
+      if (state.submissions.length === 0) {
+        el.innerHTML = `
+          <div class="text-center py-10 space-y-2">
+            <p class="text-sm font-bold text-slate-700">Chưa có bài nào đang chờ duyệt</p>
+            <p class="text-xs text-slate-500">Chuyển sang tab "Gửi bài mới" để đăng ký ghi chú điểm A của bạn.</p>
+          </div>
+        `;
+        return;
+      }
+      el.innerHTML = `
+        <p class="text-xs text-slate-500 mb-2">Danh sách chỉ xem — nhóm 5 sẽ kiểm duyệt thủ công qua Google Sheet &amp; Drive nội bộ.</p>
+        ${state.submissions
+          .map(
+            (s) => `
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-navy">${s.code} • Điểm ${s.grade}</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Chờ duyệt</span>
+              </div>
+              <div class="text-sm font-bold text-slate-900">${s.title}</div>
+              <div class="text-xs text-slate-500">${s.category} • ${s.format} • ${formatVND(s.price)}</div>
+              <div class="text-[11.5px] text-slate-400">Tệp: ${s.docFile} | Bảng điểm: ${s.transcriptFile} | ${s.email}</div>
+            </div>
+          `
+          )
+          .join('')}
+      `;
+    }
+
+    // ==================== MODAL HELPERS ====================
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      if (document.querySelectorAll('#cartDrawer:not(.hidden), #qrPaymentModal:not(.hidden), #previewModal:not(.hidden), #authModal:not(.hidden), #sellModal:not(.hidden), #purchasedModal:not(.hidden)').length === 0) {
+        document.body.classList.remove('overflow-hidden');
+      }
+    }
+
+    // ==================== KHỞI TẠO SỰ KIỆN ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCategoryPills();
+      renderMaterials();
+      updateCartUI();
+      updateAuthUI();
+      updateSimulator();
+
+      // Tìm kiếm & lọc
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderMaterials();
+      });
+      document.getElementById('formatFilter').addEventListener('change', (e) => {
+        state.format = e.target.value;
+        renderMaterials();
+      });
+      document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+        state.search = '';
+        state.format = 'all';
+        state.category = 'Tất cả';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('formatFilter').value = 'all';
+        renderCategoryPills();
+        renderMaterials();
+      });
+
+      // Mô phỏng dòng tiền & các nút preset
+      ['simDownloads', 'simPrice', 'simFee'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateSimulator);
+      });
+      document.querySelectorAll('.sim-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('simDownloads').value = btn.getAttribute('data-preset');
+          updateSimulator();
+        });
+      });
+
+      // Preview 2 trang
+      document.getElementById('previewTab1').addEventListener('click', () => {
+        const m = MATERIALS.find((x) => x.id === state.activePreviewId);
+        if (m) renderPreviewPage(m, 1);
+      });
+      document.getElementById('previewTab2').addEventListener('click', () => {
+        const m = MATERIALS.find((x) => x.id === state.activePreviewId);
+        if (m) renderPreviewPage(m, 2);
+      });
+      document.getElementById('previewAddCartBtn').addEventListener('click', () => {
+        if (state.activePreviewId) {
+          addToCart(state.activePreviewId);
+          closeModal('previewModal');
+        }
+      });
+
+      // Giỏ hàng & Thanh toán QR
+      document.getElementById('openCartBtn').addEventListener('click', openCartDrawer);
+      document.getElementById('buyerEmailInput').addEventListener('input', updateEmailValidationHint);
+      document.getElementById('confirmCheckoutBtn').addEventListener('click', handleConfirmCheckout);
+      document.getElementById('qrPaidConfirmBtn').addEventListener('click', completeQrPayment);
+
+      // Đăng nhập
+      document.getElementById('openAuthBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.user) {
+          document.getElementById('userDropdown').classList.toggle('hidden');
+        } else {
+          openModal('authModal');
+        }
+      });
+      document.addEventListener('click', (e) => {
+        if (!document.getElementById('authArea').contains(e.target)) {
+          document.getElementById('userDropdown').classList.add('hidden');
+        }
+      });
+      document.getElementById('authForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('authNameInput').value.trim();
+        const email = document.getElementById('authEmailInput').value.trim();
+        if (!name || !email) return;
+        state.user = { name, email };
+        saveJSON(STORAGE_KEYS.user, state.user);
+        updateAuthUI();
+        closeModal('authModal');
+        showToast(`Chào mừng ${name} đã đăng nhập!`);
+      });
+      document.getElementById('quickLoginBtn').addEventListener('click', () => {
+        state.user = { name: 'Nguyễn Minh Anh', email: 'minhanh@vnu.edu.vn' };
+        saveJSON(STORAGE_KEYS.user, state.user);
+        updateAuthUI();
+        closeModal('authModal');
+        showToast('Đã đăng nhập nhanh bằng tài khoản mẫu!');
+      });
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        state.user = null;
+        saveJSON(STORAGE_KEYS.user, null);
+        updateAuthUI();
+        showToast('Bạn đã đăng xuất.', 'info');
+      });
+
+      // Dropdown menu items
+      document.getElementById('viewPurchasedBtn').addEventListener('click', () => {
+        document.getElementById('userDropdown').classList.add('hidden');
+        renderPurchasedModal();
+        openModal('purchasedModal');
+      });
+      document.getElementById('viewSubmissionsBtn').addEventListener('click', () => {
+        document.getElementById('userDropdown').classList.add('hidden');
+        switchSellTab('list');
+        openModal('sellModal');
+      });
+
+      // Đăng bán ghi chú điểm A
+      document.getElementById('openSellModalBtn').addEventListener('click', () => {
+        if (state.user) document.getElementById('sellEmail').value = state.user.email;
+        switchSellTab('form');
+        openModal('sellModal');
+      });
+      document.getElementById('sellTabForm').addEventListener('click', () => switchSellTab('form'));
+      document.getElementById('sellTabList').addEventListener('click', () => switchSellTab('list'));
+      document.getElementById('sellForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const sub = {
+          title: document.getElementById('sellTitle').value.trim(),
+          code: document.getElementById('sellCode').value.trim().toUpperCase(),
+          grade: document.getElementById('sellGrade').value,
+          category: document.getElementById('sellCategory').value,
+          format: document.getElementById('sellFormat').value,
+          price: Number(document.getElementById('sellPrice').value),
+          email: document.getElementById('sellEmail').value.trim(),
+          docFile: document.getElementById('sellDocFile').value.trim(),
+          transcriptFile: document.getElementById('sellTranscriptFile').value.trim(),
+          status: 'Chờ duyệt',
+        };
+        state.submissions.unshift(sub);
+        saveJSON(STORAGE_KEYS.submissions, state.submissions);
+        updateAuthUI();
+        e.target.reset();
+        switchSellTab('list');
+        showToast('Đã gửi bài thành công! Trạng thái: Chờ duyệt.');
+      });
+
+      // Đóng modal bằng nút [data-close], bấm nền ngoài hoặc phím ESC
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+      });
+      ['cartDrawer', 'qrPaymentModal', 'previewModal', 'authModal', 'sellModal', 'purchasedModal'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener('click', (e) => {
+          if (e.target === el) closeModal(id);
+        });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          ['cartDrawer', 'qrPaymentModal', 'previewModal', 'authModal', 'sellModal', 'purchasedModal'].forEach(closeModal);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
